@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "GreenArt Business AI",
+    "slug": "greenart-business-ai",
+    "scheme": "greenartbusiness",
+    "plugins": ["expo-router"],
+    "web": { "bundler": "metro" },
+    "ios": { "supportsTablet": true }
+  }
+}
