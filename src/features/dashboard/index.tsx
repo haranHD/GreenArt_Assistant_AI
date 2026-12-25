@@ -55,6 +55,15 @@ function Skyline() {
   );
 }
 export default function Dashboard() {
+  return (
+    <ScreenContainer>
+      <WithOverview disconnected={<DashboardContent />}>
+        {(d) => <DashboardContent d={d} />}
+      </WithOverview>
+    </ScreenContainer>
+  );
+}
+function DashboardContent({ d }: { d?: import("@/types").Overview }) {
   const { width } = useWindowDimensions();
   const { navigate, permissions } = useBusiness();
   const label = useLabel();
@@ -66,98 +75,101 @@ export default function Dashboard() {
     "settings",
   ];
   return (
-    <ScreenContainer>
-      <WithOverview>
-        {(d) => (
-          <>
-            <View style={s.hero}>
-              {width >= 768 && <Skyline />}
-              <View style={s.row}>
-                <Sparkles color={c.surface} />
-                <AppText variant="heading" style={s.white}>
-                  AI business summary
-                </AppText>
-                <AppText variant="small" style={s.white}>
-                  • Sample
-                </AppText>
-              </View>
-              <AppText style={[s.white, { maxWidth: 490 }]}>
-                You received {d.newLeads} new leads today, including{" "}
-                {d.campaign.leads} from Meta Ads. You have {d.followUps}{" "}
-                follow-ups pending.
-              </AppText>
-              {permissions.includes("assistant") && (
-                <AppButton
-                  light
-                  label="Open AI Assistant  →"
-                  onPress={() => navigate("assistant")}
-                />
-              )}
-            </View>
-            <View style={s.row}>
-              {(
-                [
-                  [UserPlus, "New leads today", d.newLeads],
-                  [Users, "Customers", d.customers],
-                  [Clock, "Follow-ups due", d.followUps],
-                  [Target, "Ad cost per lead", cost(d)],
-                ] as const
-              ).map(([Icon, title, value]) => (
-                <AppCard
-                  key={title}
-                  style={{
-                    flexGrow: 1,
-                    flexBasis: width >= 768 ? "21%" : "44%",
-                  }}
-                >
-                  <Icon color={c.primary} size={21} />
-                  <AppText variant="title">{value}</AppText>
-                  <AppText variant="small" style={{ color: c.muted }}>
-                    {title}
-                  </AppText>
-                </AppCard>
-              ))}
-            </View>
-            <View style={s.group}>
-              <SectionHeader>Quick actions</SectionHeader>
-              <View style={s.row}>
-                {(["leads", "automation", "reports"] as const)
-                  .filter((p) => permissions.includes(p))
-                  .map((p) => (
-                    <AppButton
-                      key={p}
-                      light={p !== "leads"}
-                      label={label(p) + "  →"}
-                      onPress={() => navigate(p)}
-                    />
-                  ))}
-              </View>
-            </View>
-            <View style={s.group}>
-              <SectionHeader>Business modules</SectionHeader>
-              <View style={s.row}>
-                {modules
-                  .filter((p) => permissions.includes(p))
-                  .map((page) => (
-                    <View
-                      key={page}
-                      style={{
-                        flexBasis:
-                          width >= 960 ? "18%" : width >= 600 ? "30%" : "45%",
-                        flexGrow: 1,
-                      }}
-                    >
-                      <ModuleCard page={page} />
-                    </View>
-                  ))}
-              </View>
-            </View>
-            <SectionHeader>Recent automation activity</SectionHeader>
-            <Activity data={d.activity} />
-          </>
+    <>
+      <View style={s.hero}>
+        {width >= 768 && <Skyline />}
+        <View style={s.row}>
+          <Sparkles color={c.surface} />
+          <AppText variant="heading" style={s.white}>
+            Business summary
+          </AppText>
+        </View>
+        <AppText style={[s.white, { maxWidth: 490 }]}>
+          {d ? (
+            <>
+              You received {d.newLeads} new leads today, including{" "}
+              {d.campaign.leads} from Meta Ads. You have {d.followUps}{" "}
+              follow-ups pending.
+            </>
+          ) : (
+            "No business data connected. Metrics will appear here when available."
+          )}
+        </AppText>
+        {permissions.includes("assistant") && (
+          <AppButton
+            light
+            label="Open AI Assistant  →"
+            onPress={() => navigate("assistant")}
+          />
         )}
-      </WithOverview>
-    </ScreenContainer>
+      </View>
+      <View style={s.row}>
+        {(
+          [
+            [UserPlus, "New leads today", d?.newLeads ?? "—"],
+            [Users, "Customers", d?.customers ?? "—"],
+            [Clock, "Follow-ups due", d?.followUps ?? "—"],
+            [Target, "Ad cost per lead", d ? cost(d) : "—"],
+          ] as const
+        ).map(([Icon, title, value]) => (
+          <AppCard
+            key={title}
+            style={{
+              flexGrow: 1,
+              flexBasis: width >= 768 ? "21%" : "44%",
+            }}
+          >
+            <Icon color={c.primary} size={21} />
+            <AppText variant="title">{value}</AppText>
+            <AppText variant="small" style={{ color: c.muted }}>
+              {title}
+            </AppText>
+          </AppCard>
+        ))}
+      </View>
+      <View style={s.group}>
+        <SectionHeader>Quick actions</SectionHeader>
+        <View style={s.row}>
+          {(["leads", "automation", "reports"] as const)
+            .filter((p) => permissions.includes(p))
+            .map((p) => (
+              <AppButton
+                key={p}
+                light={p !== "leads"}
+                label={label(p) + "  →"}
+                onPress={() => navigate(p)}
+              />
+            ))}
+        </View>
+      </View>
+      <View style={s.group}>
+        <SectionHeader>Business modules</SectionHeader>
+        <View style={s.row}>
+          {modules
+            .filter((p) => permissions.includes(p))
+            .map((page) => (
+              <View
+                key={page}
+                style={{
+                  flexBasis:
+                    width >= 960 ? "18%" : width >= 600 ? "30%" : "45%",
+                  flexGrow: 1,
+                }}
+              >
+                <ModuleCard page={page} />
+              </View>
+            ))}
+        </View>
+      </View>
+      <SectionHeader>Recent automation activity</SectionHeader>
+      {d?.activity.length ? (
+        <Activity data={d.activity} />
+      ) : (
+        <AppCard>
+          <AppText>No activity available.</AppText>
+        </AppCard>
+      )}
+    </>
   );
 }
 const s = StyleSheet.create({

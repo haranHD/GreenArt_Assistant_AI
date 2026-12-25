@@ -32,7 +32,7 @@ export interface Overview {
   customers: number;
   followUps: number;
   newLeads: number;
-  examples: Lead[];
+  leads: Lead[];
   campaign: Campaign;
   activity: Automation[];
   customer: Customer;

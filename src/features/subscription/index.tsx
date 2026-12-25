@@ -1,36 +1,16 @@
 import { ScreenContainer } from "@/components/layout";
-import { AppText, AppCard, AppButton, StatusBadge } from "@/components/ui";
+import { StatusBadge } from "@/components/ui";
+import { EmptyState } from "@/components/feedback";
 import { useBusiness } from "@/integration/BusinessProvider";
 export default function Plans() {
-  const { subscription, setDemoPlan } = useBusiness();
+  const { subscription } = useBusiness();
   return (
     <ScreenContainer>
-      <AppCard>
+      {subscription ? (
         <StatusBadge status={subscription} />
-        {setDemoPlan && (
-          <>
-            <AppText variant="heading">Demo subscription</AppText>
-            <AppText>
-              {
-                {
-                  Free: "Upgrade preview",
-                  Active: "Full demo access",
-                  Expired: "Renewal preview",
-                }[subscription]
-              }{" "}
-              · All screens remain available. No payments.
-            </AppText>
-            {(["Free", "Active", "Expired"] as const).map((plan) => (
-              <AppButton
-                key={plan}
-                label={plan}
-                light={plan !== subscription}
-                onPress={() => setDemoPlan(plan)}
-              />
-            ))}
-          </>
-        )}
-      </AppCard>
+      ) : (
+        <EmptyState message="Subscription status unavailable." />
+      )}
     </ScreenContainer>
   );
 }

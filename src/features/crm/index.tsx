@@ -9,7 +9,7 @@ export default function Screen() {
         {(d) => (
           <AppCard>
             <AppText variant="heading">{d.customers} customers</AppText>
-            <AppText>Sample customer · {d.customer.name}</AppText>
+            <AppText>Customer · {d.customer.name}</AppText>
           </AppCard>
         )}
       </WithOverview>

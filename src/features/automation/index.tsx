@@ -8,7 +8,7 @@ export default function Screen() {
       <WithOverview>
         {(d) => (
           <>
-            <AppText>Sample history only. No workflows are running.</AppText>
+            <AppText>Workflow history</AppText>
             <Activity data={d.activity} />
           </>
         )}

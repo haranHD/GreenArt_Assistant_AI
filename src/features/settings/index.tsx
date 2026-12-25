@@ -8,8 +8,10 @@ export default function Settings() {
   return (
     <ScreenContainer>
       <AppCard>
-        <AppText variant="heading">{organization.name}</AppText>
-        <AppText>{user.name}</AppText>
+        <AppText variant="heading">
+          {organization?.name ?? "No organization connected"}
+        </AppText>
+        <AppText>{user?.name ?? "No account connected"}</AppText>
       </AppCard>
       <AppCard>
         <AppText variant="heading">Navigation language</AppText>

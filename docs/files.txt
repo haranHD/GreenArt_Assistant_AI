@@ -39,7 +39,6 @@ src/features/subscription/index.tsx
 src/hooks/Overview.tsx
 src/integration/BusinessProvider.tsx
 src/localization/index.ts
-src/mocks/business.ts
 src/services/business.ts
 src/store/preferences.ts
 src/theme/index.ts

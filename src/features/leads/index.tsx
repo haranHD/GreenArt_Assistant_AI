@@ -8,8 +8,8 @@ export default function Screen() {
       <WithOverview>
         {(d) => (
           <>
-            <AppText>{d.newLeads} new leads today · Selected examples</AppText>
-            {d.examples.map((l) => (
+            <AppText>{d.newLeads} new leads today</AppText>
+            {d.leads.map((l) => (
               <AppCard key={l.id}>
                 <AppText variant="heading">{l.name}</AppText>
                 <AppText>

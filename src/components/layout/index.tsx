@@ -87,10 +87,10 @@ export function Workspace({ children }: PropsWithChildren) {
             </AppText>
           </AppText>
           <AppText variant="small" style={{ color: c.muted }}>
-            {organization.name}
+            {organization?.name ?? "Business workspace"}
           </AppText>
         </View>
-        <StatusBadge status={subscription} />
+        {subscription && <StatusBadge status={subscription} />}
         <AppIconButton
           label="Exit workspace"
           icon={LogOut}
@@ -123,14 +123,15 @@ export function ScreenHeader() {
     <View style={{ gap: g.xs }}>
       <AppText variant="title" accessibilityRole="header">
         {current === "home"
-          ? "Welcome back, " + user.name.split(" ")[0]
+          ? user
+            ? "Welcome back, " + user.name.split(" ")[0]
+            : "Business overview"
           : label(current)}
       </AppText>
       <AppText style={{ color: c.muted }}>
         {current === "home"
           ? "Your real estate business at a glance."
-          : pages[current][2]}{" "}
-        · Demo
+          : pages[current][2]}
       </AppText>
     </View>
   );

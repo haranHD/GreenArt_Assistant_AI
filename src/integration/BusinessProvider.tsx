@@ -3,17 +3,16 @@ import type { BusinessUser, Organization, Subscription } from "../types";
 import type { BusinessService } from "../services/business";
 import type { Page } from "../config/pages";
 export interface BusinessHost {
-  user: BusinessUser;
-  organization: Organization;
+  user: BusinessUser | null;
+  organization: Organization | null;
   permissions: readonly Page[];
-  subscription: Subscription;
+  subscription: Subscription | null;
   apiBaseUrl: string | null;
   getAccessToken: () => Promise<string | null>;
   onExit: () => void;
-  service: BusinessService;
+  service: BusinessService | null;
   navigate: (page: Page) => void;
   current: Page;
-  setDemoPlan?: (subscription: Subscription) => void;
 }
 const Context = createContext<BusinessHost | null>(null);
 export const BusinessProvider = Context.Provider;

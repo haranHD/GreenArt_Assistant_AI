@@ -20,7 +20,7 @@ export default function Entry() {
         Your entire real estate business. One intelligent workspace.
       </AppText>
       <AppButton
-        label="Enter demo workspace"
+        label="Enter workspace"
         onPress={() => router.replace("/business")}
       />
     </SafeAreaView>
