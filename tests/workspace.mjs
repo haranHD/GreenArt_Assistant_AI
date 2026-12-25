@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)("playwright-core");
 test("workspace navigation, preferences and disconnected states", async (t) => {
   const root = resolve("dist");
   const server = createServer(async (req, res) => {
-    const path = resolve(root, "." + req.url.split("—")[0]);
+    const path = resolve(root, "." + req.url.split("?")[0]);
     if (!path.startsWith(root + sep) && path !== root)
       return res.writeHead(403).end();
     try {
@@ -23,7 +23,10 @@ test("workspace navigation, preferences and disconnected states", async (t) => {
       res.writeHead(404).end();
     }
   });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const api = process.env.TEST_API_URL;
+  await new Promise((done) =>
+    server.listen(api ? 18081 : 0, "127.0.0.1", done),
+  );
   t.after(() => server.close());
   const browser = await chromium.launch({
     channel: process.env.BROWSER_CHANNEL || "msedge",
@@ -40,7 +43,17 @@ test("workspace navigation, preferences and disconnected states", async (t) => {
   const click = (name) =>
     p.getByRole("button", { name, exact: true }).first().click();
   const see = (text) => p.getByText(text, { exact: true }).first().waitFor();
+  const ready = api ? p.waitForResponse(api + "/health/ready") : null;
   await p.goto("http://127.0.0.1:" + server.address().port);
+  if (ready) {
+    const response = await ready;
+    assert.equal(response.status(), 200);
+    assert.equal((await response.json()).status, "Ready");
+    assert.equal(
+      response.headers()["access-control-allow-origin"],
+      "http://127.0.0.1:18081",
+    );
+  }
   await see("Business overview");
   await see("New leads today");
   assert.equal(await p.getByText("—", { exact: true }).count(), 4);

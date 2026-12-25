@@ -2,3 +2,6 @@ node_modules
 dist
 .expo
 package-lock.json
+backend/**/bin
+backend/**/obj
+backend/**/TestResults

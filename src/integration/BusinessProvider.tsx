@@ -2,12 +2,14 @@ import { createContext, useContext } from "react";
 import type { BusinessUser, Organization, Subscription } from "../types";
 import type { BusinessService } from "../services/business";
 import type { Page } from "../config/pages";
+import type { BackendStatus } from "../services/infrastructure";
 export interface BusinessHost {
   user: BusinessUser | null;
   organization: Organization | null;
   permissions: readonly Page[];
   subscription: Subscription | null;
   apiBaseUrl: string | null;
+  backendStatus?: BackendStatus;
   getAccessToken: () => Promise<string | null>;
   onExit: () => void;
   service: BusinessService | null;

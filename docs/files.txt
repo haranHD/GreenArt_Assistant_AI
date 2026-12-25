@@ -1,3 +1,4 @@
+.env.example
 .gitignore
 .prettierignore
 app.json
@@ -14,7 +15,19 @@ app/business/reports.tsx
 app/business/settings.tsx
 app/business/subscription.tsx
 app/index.tsx
+backend/.config/dotnet-tools.json
+backend/GreenArt.BusinessAI.Api/appsettings.Development.json
+backend/GreenArt.BusinessAI.Api/appsettings.json
+backend/GreenArt.BusinessAI.Api/Controllers/InfrastructureController.cs
+backend/GreenArt.BusinessAI.Api/Data/BusinessDbContext.cs
+backend/GreenArt.BusinessAI.Api/GreenArt.BusinessAI.Api.csproj
+backend/GreenArt.BusinessAI.Api/Program.cs
+backend/GreenArt.BusinessAI.Api/Properties/launchSettings.json
+backend/GreenArt.BusinessAI.sln
+backend/GreenArt.BusinessAI.Tests/GreenArt.BusinessAI.Tests.csproj
+backend/GreenArt.BusinessAI.Tests/InfrastructureEndpointTests.cs
 docs/architecture.md
+docs/backend-setup.md
 docs/files.txt
 docs/integration.md
 eslint.config.js
@@ -24,6 +37,7 @@ README.md
 src/components/feedback/index.tsx
 src/components/layout/index.tsx
 src/components/ui/index.tsx
+src/config/api.ts
 src/config/pages.ts
 src/features/assistant/index.tsx
 src/features/automation/Activity.tsx
@@ -37,9 +51,12 @@ src/features/reports/index.tsx
 src/features/settings/index.tsx
 src/features/subscription/index.tsx
 src/hooks/Overview.tsx
+src/hooks/useBackendStatus.ts
 src/integration/BusinessProvider.tsx
 src/localization/index.ts
+src/services/apiClient.ts
 src/services/business.ts
+src/services/infrastructure.ts
 src/store/preferences.ts
 src/theme/index.ts
 src/types/index.ts

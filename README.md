@@ -2,7 +2,11 @@
 
 Your entire real estate business. One intelligent workspace.
 
-Standalone real estate workspace built with Expo SDK 58, React Native, strict TypeScript, Expo Router, StyleSheet, Lucide, Zustand and AsyncStorage. No backend is connected. Unavailable metrics display a dash. There is no live account, billing, document processing, ad connection or workflow execution.
+Standalone real estate workspace built with Expo SDK 58, React Native, strict TypeScript, Expo Router, StyleSheet, Lucide, Zustand and AsyncStorage. The .NET 10 API provides health checks and application metadata with PostgreSQL readiness. Unavailable metrics display a dash. There is no live account, billing, document processing, ad connection or workflow execution.
+
+## Backend
+
+Follow the [backend setup guide](docs/backend-setup.md) for the local SDK, database, secrets and connectivity checks. With .NET 10 on PATH, run `dotnet run --project backend/GreenArt.BusinessAI.Api` from the repository root. Use `.env.example` as a template for the optional frontend `.env.local`. The frontend works offline.
 
 ## Run locally
 
