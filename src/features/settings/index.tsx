@@ -2,8 +2,9 @@ import { ScreenContainer } from "@/components/layout";
 import { AppText, AppCard, AppButton } from "@/components/ui";
 import { useBusiness } from "@/integration/BusinessProvider";
 import { usePreferences } from "@/store/preferences";
+import { OrganizationSettings } from "../organizations/WorkspaceAccess";
 export default function Settings() {
-  const { organization, user } = useBusiness();
+  const { organization, user, session } = useBusiness();
   const { language } = usePreferences();
   return (
     <ScreenContainer>
@@ -12,6 +13,7 @@ export default function Settings() {
           {organization?.name ?? "No organization connected"}
         </AppText>
         <AppText>{user?.name ?? "No account connected"}</AppText>
+        {session && <OrganizationSettings s={session} />}
       </AppCard>
       <AppCard>
         <AppText variant="heading">Navigation language</AppText>

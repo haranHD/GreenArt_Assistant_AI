@@ -23,8 +23,8 @@ export async function checkBackend(
 ): Promise<BackendStatus> {
   const client = createApiClient(url);
   try {
-    await client.get("/api/v1/business/info", isInfo, signal);
-    await client.get(
+    await client.request("/api/v1/business/info", isInfo, signal);
+    await client.request(
       "/health/ready",
       (v): v is { status: "Ready" } =>
         (v as { status?: unknown } | null)?.status === "Ready",

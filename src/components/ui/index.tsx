@@ -1,3 +1,4 @@
+import { statuses } from "@/services/subscriptions";
 import {
   Text,
   View,
@@ -86,15 +87,21 @@ export function StatusBadge({ status }: { status: Subscription }) {
     <AppText
       variant="small"
       style={{
+        flexShrink: 1,
         backgroundColor: c.surface,
         borderRadius: r.pill,
         paddingHorizontal: g.md,
         paddingVertical: g.xs,
         fontWeight: "700",
-        color: { Active: c.success, Free: c.info, Expired: c.warning }[status],
+        color:
+          status === "Active"
+            ? c.success
+            : status === "NoSubscription"
+              ? c.muted
+              : c.warning,
       }}
     >
-      ● {status}
+      ● {statuses[status]}
     </AppText>
   );
 }

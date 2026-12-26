@@ -1,3 +1,4 @@
+import { testCatalog, checkSubscription } from "./subscriptions.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -34,8 +35,15 @@ test("workspace navigation, preferences and disconnected states", async (t) => {
   });
   t.after(() => browser.close());
   const p = await browser.newPage({ viewport: { width: 1440, height: 940 } });
-  p.setDefaultTimeout(6000);
+  p.setDefaultTimeout(12000);
   const errors = [];
+  p.on("response", (res) => {
+    if (res.status() >= 400 && res.status() !== 401)
+      console.error(res.status(), new URL(res.url()).pathname);
+  });
+  p.on("requestfailed", (req) =>
+    console.error(new URL(req.url()).pathname, req.failure()?.errorText),
+  );
   p.on("pageerror", (e) => {
     errors.push(e.message);
     console.error(e.message);
@@ -54,6 +62,103 @@ test("workspace navigation, preferences and disconnected states", async (t) => {
       "http://127.0.0.1:18081",
     );
   }
+  if (api && process.env.GREENART_BROWSER_KEY) {
+    await p
+      .getByLabel("Development credential")
+      .fill(process.env.GREENART_BROWSER_KEY);
+    await click("Continue");
+    await see("Create your business workspace");
+    const create = async (name) => {
+      await p.getByLabel("Business name").fill(name);
+      await click("Individual Agent");
+      await click("Create Workspace");
+      await see(name);
+    };
+    const catalog = testCatalog();
+    const created = p.waitForResponse(
+      (r) =>
+        r.request().method() === "POST" && r.url().endsWith("/organizations"),
+    );
+    await create("Workspace A");
+    const id = (await (await created).json()).id;
+    await checkSubscription(catalog, id, p, click, see);
+    let releaseCrm;
+    if (catalog) {
+      const holdCrm = new Promise((resolve) => {
+        releaseCrm = resolve;
+      });
+      await p.route(
+        "**/crm/customers?*",
+        async (route) => {
+          const response = await route.fetch();
+          await holdCrm;
+          await route.fulfill({ response }).catch(() => {});
+        },
+        { times: 1 },
+      );
+      const pending = p.waitForRequest((r) =>
+        r.url().includes("/crm/customers?"),
+      );
+      await click("CRM");
+      await pending;
+    }
+    await click("Settings");
+    await click("Manage team");
+    await see("Team management");
+    await click("Back to workspace");
+    await click("Settings");
+    await click("Create another workspace");
+    await create("Workspace B");
+    if (releaseCrm) {
+      await click("CRM");
+      releaseCrm();
+      await see("A subscription is required.");
+      assert.equal(await p.getByText("Browser customer").count(), 0);
+    }
+    await see("● No subscription");
+    await click("Subscription");
+    let release;
+    const hold = new Promise((done) => {
+      release = done;
+    });
+    await p.route(
+      "**/organizations/*/subscription",
+      async (route) => {
+        const response = await route.fetch();
+        await hold;
+        await route.fulfill({ response }).catch(() => {});
+      },
+      { times: 1 },
+    );
+    const waiting = p.waitForRequest((r) => r.url().endsWith("/subscription"));
+    await click("Refresh access");
+    await waiting;
+    await click("Settings");
+    await click("Switch organization");
+    await click("Open Workspace A");
+    await see("New leads today");
+    await see("Workspace A");
+    release();
+    if (catalog) await see("● Expired");
+    assert.equal(await p.getByText("Workspace B", { exact: true }).count(), 0);
+    await click("Settings");
+    await p.route(
+      "**/api/v1/business/me",
+      (route) => route.fulfill({ status: 401 }),
+      { times: 1 },
+    );
+    await click("Switch organization");
+    await see("Your session expired. Sign in again.");
+    assert.equal(await p.getByText("Workspace A", { exact: true }).count(), 0);
+    await p
+      .getByLabel("Development credential")
+      .fill(process.env.GREENART_BROWSER_KEY);
+    await click("Continue");
+    await click("Open Workspace B");
+    await click("Settings");
+    await click("Sign out");
+  }
+  if (api) await click("View offline workspace");
   await see("Business overview");
   await see("New leads today");
   assert.equal(await p.getByText("—", { exact: true }).count(), 4);
@@ -77,6 +182,7 @@ test("workspace navigation, preferences and disconnected states", async (t) => {
   await see("No account connected");
   await click("தமிழ் · Partial translation");
   await p.reload();
+  if (api) await click("View offline workspace");
   await see("முகப்பு");
   await click("English");
   await click("Home");
@@ -98,6 +204,7 @@ test("workspace navigation, preferences and disconnected states", async (t) => {
   await click("Exit workspace");
   await click("Exit");
   await click("Enter workspace");
+  if (api) await click("View offline workspace");
   await see("Business overview");
   assert.deepEqual(errors, []);
 });

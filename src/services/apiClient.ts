@@ -1,5 +1,8 @@
 export class HttpError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly code?: string,
+  ) {
     super("API returned HTTP " + status);
   }
 }
@@ -9,11 +12,13 @@ export function createApiClient(
   getToken?: () => Promise<string | null>,
 ) {
   return {
-    async get<T>(
+    async request<T>(
       path: `/${string}`,
       validate: (value: unknown) => value is T,
       signal: AbortSignal,
       authenticated = false,
+      method: "GET" | "POST" | "PATCH" | "DELETE" = "GET",
+      body?: unknown,
     ): Promise<T> {
       const token = authenticated ? await getToken?.() : null;
       if (authenticated && !token) throw new Error("Sign-in required");
@@ -26,10 +31,23 @@ export function createApiClient(
         const response = await fetch(baseUrl + path, {
           signal: controller.signal,
           credentials: "omit",
-          headers: token ? { Authorization: "Bearer " + token } : {},
+          method,
+          redirect: "error",
+          headers: {
+            ...(token ? { Authorization: "Bearer " + token } : {}),
+            ...(body ? { "Content-Type": "application/json" } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
         });
-        if (!response.ok) throw new HttpError(response.status);
-        const data: unknown = await response.json();
+        if (!response.ok) {
+          const problem = await response.json().catch(() => null);
+          throw new HttpError(
+            response.status,
+            typeof problem?.code === "string" ? problem.code : undefined,
+          );
+        }
+        const data: unknown =
+          response.status === 204 ? null : await response.json();
         if (!validate(data)) throw new Error("Invalid API response");
         return data;
       } finally {

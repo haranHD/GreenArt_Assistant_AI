@@ -1,4 +1,4 @@
-# Stage 02 development guide
+# Stage 05 development guide
 
 Use the .NET 10 SDK, PostgreSQL with psql (tested on 19.0), and the frontend prerequisites in the README. The SDK and database are independent of GreenArt Properties. No production connection is needed.
 
@@ -21,7 +21,6 @@ Set-Location backend
 dotnet restore
 dotnet tool restore
 dotnet build
-dotnet test
 dotnet run --project GreenArt.BusinessAI.Api
 ```
 
@@ -94,24 +93,42 @@ Use trusted HTTPS if the client restricts cleartext traffic. Web CORS allows loc
 
 In the project root run npm.cmd run web. Check the info and readiness requests in browser developer tools. No API URL means the check is skipped. Offline state never supplies business figures. Reload to recheck.
 
-## Tests and migrations
+## Development identity
 
-Run `npx expo export --platform all` in the root with .env.local configured. Run `npm.cmd test` with the API stopped to test offline behavior. For a connected test, start the API with `$env:Cors__Origins__2='http://127.0.0.1:18081'` set in its shell. Run `$env:TEST_API_URL='http://127.0.0.1:5080'; npm.cmd test` in the frontend terminal with port 18081 free. The temporary browser server uses this origin to test real CORS and database readiness. Clear the test variables after use.
-
-From backend:
+Use the existing PostgreSQL cluster on 127.0.0.1 port 55433. Confirm the connection before running any migrations. From backend:
 
 ```powershell
+$env:ASPNETCORE_ENVIRONMENT='Development'
 dotnet tool restore
-dotnet ef dbcontext info --project GreenArt.BusinessAI.Api -- --environment Development
-dotnet ef migrations list --no-connect --project GreenArt.BusinessAI.Api
+dotnet ef dbcontext info --project GreenArt.BusinessAI.Api
+dotnet ef migrations script 0 InitialCrmFoundation --project GreenArt.BusinessAI.Api
 ```
 
-There are no migrations or application tables in Stage 02. An online listing may log a missing __EFMigrationsHistory query before the first migration. Do not create that table manually. Once a future schema is approved, scaffold, review the SQL and apply only to the verified standalone database:
+Review the SQL. The local development database greenart_business_ai has all three migrations. For Stage 04 use `dotnet ef migrations script OrganizationSubscriptionEntitlements InitialCrmFoundation --project GreenArt.BusinessAI.Api`. Review the incremental SQL and apply it to the isolated test database first. Verify the connection and record counts before and after a development upgrade. For a Stage 03 upgrade, review the incremental script using InitialBusinessIdentity as the starting migration instead of 0. PostgreSQL must allow the btree_gist extension. See [subscription administration](subscriptions.md). On a fresh authorized database only, run `dotnet ef database update InitialCrmFoundation --project GreenArt.BusinessAI.Api`. Never target GreenArt Properties. Startup never migrates or seeds.
+
+To explicitly register a local developer, stop the API before building if necessary. Run the following once per person from backend:
 
 ```powershell
-dotnet ef migrations add InitialBusinessSchema -o Data/Migrations --project GreenArt.BusinessAI.Api
-dotnet ef migrations script --project GreenArt.BusinessAI.Api
-dotnet ef database update --project GreenArt.BusinessAI.Api -- --environment Development
+$name = Read-Host 'Your display name'
+dotnet run --project GreenArt.BusinessAI.Api -- provision "$name"
+dotnet run --project GreenArt.BusinessAI.Api
 ```
 
-The API never migrates or seeds on startup. See [host integration](integration.md) for future identity, membership and subscription validation.
+Save the displayed credential privately in a password manager. It is displayed only during provisioning, and can be reused. Each provisioning command creates a distinct identity even if the display name matches. Never put credentials in Expo configuration, terminal transcripts, screenshots or Git. The verifier file under %LOCALAPPDATA%\GreenArtBusinessAI\identities\greenart_business_ai maps the credential digest to an external subject. Protect this directory with your Windows account. To revoke access remove the corresponding verifier and restart the API to invalidate issued sessions.
+
+Use npm.cmd run web from the repository root. Enter the credential, then select the business type and name. The initial membership is Owner. One authorized organization opens automatically, multiple organizations prompt for selection. In Settings copy your own user UUID for an owner to add through Manage team. Never share the credential. Switch organization or create another from Settings. Reloading clears the in-memory session. Offline mode provides dashboard shells only.
+
+DevelopmentIdentity:Enabled is true in appsettings.Development.json only. Set DevelopmentIdentity__Enabled=false to disable it. Local auth requires both loopback endpoints and no forwarded headers. Never publish, proxy or tunnel this listener. Use a trusted local browser and keep development ports private. LAN clients cannot authenticate. The random 30-minute bearer sessions expire on API restart. No production identity handler is configured, and production denies protected operations.
+
+## Isolated verification
+
+On this workstation run from the repository root with .NET 10 on PATH. Stop the API before the browser run. The second command below uses an isolated development API on 5080 and test web origin on 18081.
+
+```powershell
+powershell.exe -NoProfile -File backend\Test-Identity.ps1
+npx.cmd expo export --platform all
+npm.cmd test
+powershell.exe -NoProfile -File backend\Test-Identity.ps1 -Browser
+```
+
+The test script reads the current Windows user's DPAPI-protected test password from %LOCALAPPDATA%\GreenArtBusinessAI\test.dpapi. On another workstation create a separate greenart_test role and greenart_business_ai_tests database on the same cluster using the administrator procedure above with these test names. Store its password using Read-Host -AsSecureString piped through ConvertFrom-SecureString and Set-Content to that file. Apply the reviewed migration using a test-only ConnectionStrings__Business override in a separate shell. For direct dotnet test set GREENART_TEST_DB to the isolated test connection. The tests reject an unexpected database, role or endpoint. The [CRM browser test](crm.md) requires both test migrations and the CRM migration. The browser run requires Edge and the debug build. Test records remain in the test database and are never added to development.

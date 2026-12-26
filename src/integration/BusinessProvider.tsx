@@ -4,9 +4,13 @@ import type { BusinessService } from "../services/business";
 import type { Page } from "../config/pages";
 import type { BackendStatus } from "../services/infrastructure";
 export interface BusinessHost {
+  session?: import("@/hooks/useBusinessSession").BusinessSession;
   user: BusinessUser | null;
   organization: Organization | null;
   permissions: readonly Page[];
+  billing?: ReturnType<
+    typeof import("@/hooks/useSubscription").useSubscription
+  >;
   subscription: Subscription | null;
   apiBaseUrl: string | null;
   backendStatus?: BackendStatus;

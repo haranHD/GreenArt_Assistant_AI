@@ -19,7 +19,7 @@ export interface Automation {
   name: string;
   time: string;
 }
-export type Subscription = "Free" | "Active" | "Expired";
+export type Subscription = import("@/services/subscriptions").Status;
 export interface Organization {
   id: string;
   name: string;

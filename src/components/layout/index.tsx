@@ -1,3 +1,4 @@
+import { FeatureAccessState } from "@/features/subscription/FeatureAccessState";
 import { useState, useEffect, type PropsWithChildren } from "react";
 import {
   View,
@@ -159,6 +160,7 @@ export function ScreenContainer({ children }: PropsWithChildren) {
         }}
       >
         <ScreenHeader />
+        <FeatureAccessState />
         {children}
       </Animated.View>
     </ScrollView>
